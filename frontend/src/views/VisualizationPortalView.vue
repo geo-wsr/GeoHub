@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 
 import AppIcon from '@/components/AppIcon.vue'
+import WheelGallery from '@/components/WheelGallery.vue'
 import { useTheme } from '@/stores/theme'
 import { LAB_GROUPS } from '@/visualization/catalog'
 
@@ -10,7 +11,7 @@ const theme = useTheme()
 
 <template>
   <div class="container visualization-page">
-    <header class="visualization-hero">
+    <header class="visualization-hero glass-panel">
       <div class="visualization-hero__copy">
         <h1>可视化实验室</h1>
         <p>
@@ -18,12 +19,13 @@ const theme = useTheme()
           每次操作都会同步改变地图、图表或算法状态。
         </p>
       </div>
-      <div class="visualization-hero__note">
-        <AppIcon name="layers" :size="20" />
-        <span>浏览器实时计算</span>
-        <small>无需安装，不依赖额外数据接口</small>
+      <div class="visualization-hero__note" aria-hidden="true">
+        <AppIcon name="layers" :size="48" :stroke-width="1.1" />
+        <span class="num">04</span>
       </div>
     </header>
+
+    <WheelGallery v-reveal="{ y: 22 }" />
 
     <nav class="lab-jump" aria-label="实验室分类">
       <a v-for="group in LAB_GROUPS" :key="group.key" :href="`#${group.key}`">
@@ -37,6 +39,7 @@ const theme = useTheme()
       v-for="group in LAB_GROUPS"
       :id="group.key"
       :key="group.key"
+      v-reveal="{ y: 24 }"
       class="lab-group"
       :class="`lab-group--${group.key}`"
       :aria-labelledby="`${group.key}-title`"
@@ -49,12 +52,11 @@ const theme = useTheme()
           <h2 :id="`${group.key}-title`">{{ group.title }}</h2>
           <p>{{ group.description }}</p>
         </div>
-        <span class="lab-group__en">{{ group.english }}</span>
       </header>
 
       <div class="lab-list">
         <RouterLink
-          v-for="lab in group.labs"
+          v-for="(lab, labIndex) in group.labs"
           :key="lab.id"
           class="lab-card"
           :to="{ name: 'visualization-lab', params: { lab: lab.id } }"
@@ -66,13 +68,12 @@ const theme = useTheme()
               :alt="lab.imageAlt"
               loading="lazy"
             />
-            <span class="lab-card__open">
-              进入实验
+            <span class="lab-card__open" aria-hidden="true">
               <AppIcon name="arrowRight" :size="15" />
             </span>
+            <span class="lab-card__number num">0{{ labIndex + 1 }}</span>
           </span>
           <span class="lab-card__body">
-            <span class="lab-card__kicker">{{ lab.subtitle }}</span>
             <strong class="lab-card__title">{{ lab.title }}</strong>
             <span class="lab-card__description">{{ lab.description }}</span>
             <span class="lab-card__tags">
@@ -82,10 +83,9 @@ const theme = useTheme()
         </RouterLink>
       </div>
 
-      <p class="lab-group__future">更多{{ group.title }}实验将持续加入。</p>
     </section>
 
-    <footer class="visualization-footer">
+    <footer class="visualization-footer glass-panel">
       <div>
         <h2>从一个变量开始</h2>
         <p>选择一个实验，改变参数并观察结果如何相应变化。</p>
@@ -100,8 +100,8 @@ const theme = useTheme()
 
 <style scoped>
 .visualization-page {
-  padding-top: 32px;
-  padding-bottom: 16px;
+  padding-top: 42px;
+  padding-bottom: 72px;
 }
 
 .visualization-hero {
@@ -109,14 +109,15 @@ const theme = useTheme()
   grid-template-columns: minmax(0, 1fr) 260px;
   gap: 32px;
   align-items: end;
-  padding: 30px 0 32px;
-  border-bottom: 1px solid var(--border);
+  padding: clamp(28px, 4.5vw, 54px);
+  border-radius: var(--radius-xl);
 }
 
 .visualization-hero h1 {
-  font-size: clamp(34px, 5vw, 58px);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  font-size: clamp(54px, 8vw, 106px);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.065em;
   text-wrap: balance;
 }
 
@@ -131,27 +132,27 @@ const theme = useTheme()
 
 .visualization-hero__note {
   display: grid;
-  gap: 7px;
+  min-height: 190px;
+  place-items: center;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
-  box-shadow: var(--shadow-card);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  color: var(--color-primary);
 }
 
-.visualization-hero__note span {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
-}
-
-.visualization-hero__note small {
-  line-height: 1.6;
+.visualization-hero__note .num {
+  font-size: 62px;
+  font-weight: 400;
+  letter-spacing: -0.08em;
+  line-height: 0.8;
 }
 
 .lab-jump {
   display: flex;
   gap: 8px;
-  padding: 20px 0;
+  padding: 22px 0 8px;
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -164,7 +165,8 @@ const theme = useTheme()
   padding: 0 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-2);
   white-space: nowrap;
 }
@@ -184,7 +186,7 @@ const theme = useTheme()
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
   gap: 32px;
-  padding: 38px 0;
+  padding: 52px 0;
   border-top: 1px solid var(--border);
   scroll-margin-top: calc(var(--nav-height) + 20px);
 }
@@ -203,13 +205,16 @@ const theme = useTheme()
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--color-primary);
 }
 
 .lab-group__head h2 {
-  font-size: 28px;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
 }
 
 .lab-group__head p {
@@ -218,18 +223,9 @@ const theme = useTheme()
   line-height: 1.75;
 }
 
-.lab-group__en {
-  display: block;
-  margin-top: 18px;
-  color: var(--text-3);
-  font-family: var(--font-latin);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
 .lab-list {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 .lab-card {
@@ -237,8 +233,10 @@ const theme = useTheme()
   grid-template-columns: minmax(240px, 0.9fr) minmax(260px, 1.1fr);
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--bg-card);
+  border-radius: 30px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.1), transparent 46%),
+    var(--bg-card);
   box-shadow: var(--shadow-card);
   color: var(--text-1);
   transition:
@@ -267,6 +265,24 @@ const theme = useTheme()
   background: var(--bg-hover);
 }
 
+.lab-card__number {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+  background: rgb(6 20 22 / 0.58);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  color: #f3fbf8;
+  font-size: 10px;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
 .lab-card__visual img {
   position: absolute;
   inset: 0;
@@ -285,16 +301,16 @@ const theme = useTheme()
   position: absolute;
   right: 16px;
   bottom: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: var(--radius-pill);
   background: rgba(20, 28, 34, 0.78);
   color: #fff;
-  font-size: var(--fs-small);
   backdrop-filter: blur(8px);
 }
 
@@ -305,16 +321,12 @@ const theme = useTheme()
   padding: 28px;
 }
 
-.lab-card__kicker {
-  margin-bottom: 8px;
-  color: var(--color-secondary);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-}
-
 .lab-card__title {
-  font-size: 25px;
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
 
 .lab-card__description {
@@ -339,20 +351,14 @@ const theme = useTheme()
   font-size: 11px;
 }
 
-.lab-group__future {
-  grid-column: 2;
-  color: var(--text-3);
-  font-size: var(--fs-small);
-}
-
 .visualization-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-top: 16px;
-  padding: 28px 0 36px;
-  border-top: 1px solid var(--border);
+  margin-top: 28px;
+  padding: clamp(24px, 4vw, 42px);
+  border-radius: var(--radius-lg);
 }
 
 .visualization-footer h2 {
@@ -397,23 +403,16 @@ const theme = useTheme()
     margin-bottom: 0;
   }
 
-  .lab-group__en {
-    display: none;
-  }
-
-  .lab-group__future {
-    grid-column: 1;
-  }
 }
 
 @media (max-width: 680px) {
   .visualization-page {
-    padding-top: 20px;
+    padding-top: 24px;
+    padding-bottom: 48px;
   }
 
   .visualization-hero {
     gap: 20px;
-    padding-top: 20px;
   }
 
   .lab-card {

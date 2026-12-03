@@ -281,7 +281,7 @@ async function submit() {
   height: 40px;
   border-radius: var(--radius-md);
   background: var(--color-primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .login__title {

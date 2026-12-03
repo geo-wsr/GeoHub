@@ -17,15 +17,22 @@ import { ADMIN_URL } from '@/api'
 
 <style scoped>
 .site-footer {
-  margin-top: 48px;
+  margin-top: 64px;
   border-top: 1px solid var(--border);
-  background: var(--bg-card);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.08), transparent 46%),
+    color-mix(in srgb, var(--bg-card-solid) 72%, transparent);
   transition: background-color var(--dur-theme) var(--ease),
     border-color var(--dur-theme) var(--ease);
 }
 
 .site-footer__inner {
-  padding: 24px var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding-top: 28px;
+  padding-bottom: 28px;
 }
 
 .site-footer__line {
@@ -34,8 +41,23 @@ import { ADMIN_URL } from '@/api'
 }
 
 .site-footer__meta {
-  margin-top: 4px;
+  margin-top: 0;
   color: var(--text-3);
   font-size: var(--fs-small);
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    margin-top: 48px;
+  }
+
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer__meta {
+    text-align: left;
+  }
 }
 </style>

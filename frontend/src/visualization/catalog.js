@@ -4,6 +4,8 @@ import humanImage from './artifacts/feature-shots/01-single-center.png'
 import humanImageDark from './artifacts/von-thunen-dark-preview.png'
 import gisImage from './artifacts/fit-1440x900.png'
 import gisImageDark from './artifacts/dijkstra-dark-preview.png'
+import circulationImage from './artifacts/circulation-light-preview.png'
+import circulationImageDark from './artifacts/circulation-dark-preview.png'
 
 /**
  * 可视化实验室目录。
@@ -28,6 +30,17 @@ export const LAB_GROUPS = [
         imageDark: physicalImageDark,
         imageAlt: '大气水平运动受力实验室的风场与力矢量界面',
         tags: ['四力合成', '地转风', '梯度风'],
+      },
+      {
+        id: 'global-circulation',
+        title: '全球大气环流',
+        subtitle: '风带、气压带与急流',
+        description:
+          '载入任一 UTC 时次的 GFS 全球场，在等面积世界图中读取海平面气压、近地面风和 250 hPa 急流，再用纬度剖面观察三圈环流。',
+        image: circulationImage,
+        imageDark: circulationImageDark,
+        imageAlt: '全球大气环流实验室的全球风场与纬向剖面界面',
+        tags: ['GFS', '急流', '三圈环流'],
       },
     ],
   },

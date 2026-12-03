@@ -12,6 +12,8 @@ const props = defineProps({
   material: { type: Object, required: true },
   /** 横向卡片：用于首页「热门下载」左右滚动区 */
   horizontal: { type: Boolean, default: false },
+  /** 首页主编推荐位：更大的标题、更完整的摘要与独立光场 */
+  featured: { type: Boolean, default: false },
 })
 
 const router = useRouter()
@@ -42,7 +44,12 @@ async function toggleFavorite() {
 </script>
 
 <template>
-  <article class="m-card card" :class="{ 'm-card--horizontal': horizontal }">
+  <article
+    class="m-card card"
+    :class="{ 'm-card--horizontal': horizontal, 'm-card--featured': featured }"
+  >
+    <span v-if="featured" class="m-card__feature">FEATURED / RECENT</span>
+
     <div class="m-card__top">
       <span class="m-card__cat">
         <AppIcon :name="iconName" :size="14" />
@@ -99,16 +106,21 @@ async function toggleFavorite() {
 
 <style scoped>
 .m-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 20px;
   height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.1), transparent 44%),
+    var(--bg-card);
 }
 
 .m-card:hover {
-  /* 悬浮：上移 2px + 阴影加深 */
-  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -117,7 +129,47 @@ async function toggleFavorite() {
   flex: none;
 }
 
+.m-card--featured {
+  justify-content: flex-start;
+  min-height: 100%;
+  padding: clamp(28px, 3.4vw, 44px);
+  background:
+    radial-gradient(circle at 92% 4%, rgb(var(--brand-primary-rgb) / 0.2), transparent 34%),
+    radial-gradient(circle at 10% 100%, rgb(var(--brand-secondary-rgb) / 0.11), transparent 38%),
+    linear-gradient(145deg, rgb(255 255 255 / 0.14), transparent 46%),
+    var(--bg-card);
+}
+
+.m-card--featured::after {
+  content: '';
+  position: absolute;
+  right: -16%;
+  bottom: -28%;
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid rgb(var(--brand-primary-rgb) / 0.16);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 48px rgb(var(--brand-primary-rgb) / 0.025),
+    0 0 0 96px rgb(var(--brand-primary-rgb) / 0.018);
+  pointer-events: none;
+}
+
+.m-card__feature {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-self: flex-start;
+  margin-bottom: 12px;
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
 .m-card__top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -155,6 +207,8 @@ async function toggleFavorite() {
 }
 
 .m-card__title {
+  position: relative;
+  z-index: 1;
   color: var(--text-1);
   font-size: var(--fs-h3);
   font-weight: var(--fw-medium);
@@ -170,7 +224,20 @@ async function toggleFavorite() {
   color: var(--color-primary);
 }
 
+.m-card--featured .m-card__title {
+  max-width: 720px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.7vw, 48px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
 .m-card__desc {
+  position: relative;
+  z-index: 1;
   color: var(--text-2);
   font-size: var(--fs-small);
   line-height: var(--lh-body);
@@ -182,7 +249,18 @@ async function toggleFavorite() {
   min-height: 38px;
 }
 
+.m-card--featured .m-card__desc {
+  max-width: 660px;
+  margin-top: 6px;
+  font-size: var(--fs-h4);
+  line-height: 1.85;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
 .m-card__tags {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
@@ -190,6 +268,8 @@ async function toggleFavorite() {
 }
 
 .m-card__foot {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -198,6 +278,10 @@ async function toggleFavorite() {
   border-top: 1px solid var(--border);
   color: var(--text-3);
   font-size: var(--fs-small);
+}
+
+.m-card--featured .m-card__foot {
+  margin-top: 18px;
 }
 
 .m-card__stat {

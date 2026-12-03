@@ -40,7 +40,8 @@ function handleClick() {
   height: 34px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-2);
   cursor: pointer;
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),

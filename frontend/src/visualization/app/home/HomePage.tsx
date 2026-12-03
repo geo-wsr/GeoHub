@@ -10,6 +10,7 @@ import {
 import heroClassic from "../../artifacts/feature-shots/01-single-center.png";
 import heroDijkstra from "../../artifacts/fit-1440x900.png";
 import heroAtmosphere from "../../artifacts/atmosphere-first-viewport-desktop.png";
+import heroCirculation from "../../artifacts/circulation-light-preview.png";
 import type { Theme } from "../theme";
 import { BrandMark, Icon } from "./Icons";
 import "./home.css";
@@ -18,6 +19,7 @@ interface HomePageProps {
   onEnterLab: () => void;
   onEnterDijkstra: () => void;
   onEnterAtmosphere: () => void;
+  onEnterGlobalCirculation: () => void;
   atmosphereEnabled: boolean;
   onToggleTheme: () => void;
   theme: Theme;
@@ -30,7 +32,7 @@ interface HeroSlide {
   image: string;
   imageAlt: string;
   note: string;
-  lab: "von-thunen" | "dijkstra" | "atmosphere";
+  lab: "von-thunen" | "dijkstra" | "atmosphere" | "global-circulation";
   browserLabel: string;
   cta: string;
   viewNote: string;
@@ -41,7 +43,7 @@ interface SearchEntry {
   detail: string;
   target: string;
   keywords: string;
-  lab?: "von-thunen" | "dijkstra" | "atmosphere";
+  lab?: "von-thunen" | "dijkstra" | "atmosphere" | "global-circulation";
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -84,14 +86,27 @@ const HERO_SLIDES: HeroSlide[] = [
     cta: "进入大气受力",
     viewNote: "力矢量 ↔ 平衡风",
   },
+  {
+    eyebrow: "04 / 大气环流 · 全球场",
+    title: "让全球风带与急流，随着时次一起被读出来。",
+    description:
+      "载入任一 UTC 时次的 GFS 全球场，在等面积世界图中读取气压带、250 hPa 急流与纬向平均三圈环流。",
+    image: heroCirculation,
+    imageAlt: "全球大气环流实验室的世界风场与三圈环流工作台",
+    note: "地面风 × 急流 × 三圈环流",
+    lab: "global-circulation",
+    browserLabel: "实验室 / 全球大气环流",
+    cta: "进入全球大气环流",
+    viewNote: "世界地图 ↔ 纬度剖面",
+  },
 ];
 
 const FEATURES = [
   {
     icon: "grid" as const,
     index: "01",
-    title: "三个独立模型",
-    description: "农业区位、网络最短路径与大气四力平衡，各自拥有完整的工作台。",
+    title: "四个独立模型",
+    description: "农业区位、网络最短路径、大气受力与全球环流，各自拥有完整的工作台。",
   },
   {
     icon: "layers" as const,
@@ -109,7 +124,7 @@ const FEATURES = [
     icon: "book" as const,
     index: "04",
     title: "回到同一入口",
-    description: "每个实验室都能随时返回平台首页，在三个模型之间保持清晰路径。",
+    description: "每个实验室都能随时返回平台首页，在四个模型之间保持清晰路径。",
   },
 ];
 
@@ -136,6 +151,13 @@ const SEARCH_INDEX: SearchEntry[] = [
     lab: "atmosphere",
   },
   {
+    label: "全球大气环流 · 风带与急流实验室",
+    detail: "实验 · GFS 全球场、250 hPa 急流与三圈环流",
+    target: "experiment-global-circulation",
+    keywords: "大气环流 全球风场 气压场 三圈环流 哈得来 费雷尔 极地 急流 GFS UTC",
+    lab: "global-circulation",
+  },
+  {
     label: "地图与曲线同步",
     detail: "能力 · 同一组参数驱动两种表达",
     target: "about",
@@ -160,6 +182,7 @@ export default function HomePage({
   onEnterLab,
   onEnterDijkstra,
   onEnterAtmosphere,
+  onEnterGlobalCirculation,
   atmosphereEnabled,
   onToggleTheme,
   theme,
@@ -282,10 +305,16 @@ export default function HomePage({
     onEnterAtmosphere();
   }
 
+  function enterGlobalCirculation() {
+    setMenuOpen(false);
+    onEnterGlobalCirculation();
+  }
+
   function enterLabByKey(lab: HeroSlide["lab"]) {
     if (lab === "von-thunen") enterLab();
     else if (lab === "dijkstra") enterDijkstra();
-    else enterAtmosphere();
+    else if (lab === "atmosphere") enterAtmosphere();
+    else enterGlobalCirculation();
   }
 
   const currentSlide = HERO_SLIDES[slideIndex];
@@ -409,7 +438,7 @@ export default function HomePage({
               onClick={() => scrollToSection("experiments")}
               type="button"
             >
-              查看三个实验室
+              查看四个实验室
               <Icon name="arrowRight" size={15} />
             </button>
           </div>
@@ -469,7 +498,7 @@ export default function HomePage({
                 }}
                 type="button"
               >
-                查看三个实验室
+                查看四个实验室
                 <Icon name="arrowRight" size={17} />
               </button>
             </div>
@@ -519,11 +548,11 @@ export default function HomePage({
               </div>
               <dl className="qh-hero-facts">
                 <div>
-                  <dt>03</dt>
+                  <dt>04</dt>
                   <dd>个完整实验室</dd>
                 </div>
                 <div>
-                  <dt>03</dt>
+                  <dt>04</dt>
                   <dd>套空间模型</dd>
                 </div>
                 <div>
@@ -620,13 +649,13 @@ export default function HomePage({
             <div className="qh-section-heading">
               <div>
                 <span className="qh-kicker">ABOUT / 关于平台</span>
-                <h2>三个模型，同一种把空间讲清楚的方式。</h2>
+                <h2>四个模型，同一种把空间讲清楚的方式。</h2>
               </div>
               <aside className="qh-about-brief" aria-label="平台简介">
                 <span>平台简介</span>
                 <p>
-                  平台把农业区位、网络分析与大气动力学的模型假设、空间结果与解释
-                  放在同一组可视化工作台里；三个实验室入口平级，可按课堂主题自由选择。
+                  平台把农业区位、网络分析、大气动力学与全球大气的模型假设、空间结果与解释
+                  放在同一组可视化工作台里；四个实验室入口平级，可按课堂主题自由选择。
                 </p>
               </aside>
             </div>
@@ -655,7 +684,7 @@ export default function HomePage({
                 <span className="qh-kicker">EXPERIMENTS / 实验库</span>
                 <h2>从模型开始，把变量逐一推开。</h2>
               </div>
-              <p className="qh-section-meta">当前开放 03 个实验 · 更多模块持续构建</p>
+              <p className="qh-section-meta">当前开放 04 个实验 · 更多模块持续构建</p>
             </div>
 
             <div className="qh-experiment-grid">
@@ -942,6 +971,84 @@ export default function HomePage({
                     </span>
                   </div>
                 </a>
+
+                <a
+                  aria-labelledby="lab-global-circulation-title"
+                  className="qh-featured-experiment qh-circulation-card"
+                  href="#global-circulation"
+                  id="experiment-global-circulation"
+                >
+                  <div className="qh-featured-copy">
+                    <div className="qh-featured-meta">
+                      <span>04 / 全球大气</span>
+                      <span className="qh-live-pill">
+                        <i />
+                        可进入
+                      </span>
+                    </div>
+                    <h3 id="lab-global-circulation-title">全球大气环流</h3>
+                    <p className="qh-featured-subtitle">
+                      风带、气压带、急流与三圈环流
+                    </p>
+                    <p className="qh-featured-description">
+                      选择任一 UTC 时次，载入 GFS 全球场；在等面积世界图中读取
+                      海平面气压、10 m 风、250 hPa 急流，再切换到纬度—气压剖面。
+                    </p>
+                    <div className="qh-featured-stats">
+                      <div>
+                        <strong>GFS</strong>
+                        <span>全球分析/预报</span>
+                      </div>
+                      <div>
+                        <strong>03</strong>
+                        <span>种读图视图</span>
+                      </div>
+                      <div>
+                        <strong>UTC</strong>
+                        <span>任意整点</span>
+                      </div>
+                    </div>
+                    <span className="qh-light-button">
+                      进入全球大气环流实验室
+                      <Icon name="arrowRight" size={17} />
+                    </span>
+                  </div>
+                  <div
+                    className="qh-featured-visual qh-circulation-visual"
+                    aria-hidden="true"
+                  >
+                    <svg fill="none" viewBox="0 0 560 440">
+                      <g className="qh-cir-globe">
+                        <ellipse cx="280" cy="220" rx="214" ry="128" />
+                        <ellipse cx="280" cy="220" rx="154" ry="128" />
+                        <ellipse cx="280" cy="220" rx="82" ry="128" />
+                        <path d="M66 220h428M95 158h370M95 282h370" />
+                      </g>
+                      <g className="qh-cir-jets">
+                        <path d="M88 145c91-48 202-54 357-14" />
+                        <path d="M104 295c121 35 242 37 356 1" />
+                      </g>
+                      <g className="qh-cir-winds">
+                        <path d="M154 180c43-36 106-52 172-36" />
+                        <path d="M179 260c69 44 149 49 219 15" />
+                        <path d="M210 220c45 17 89 18 139 2" />
+                      </g>
+                      <g className="qh-cir-points">
+                        <circle cx="281" cy="109" r="7" />
+                        <circle cx="450" cy="188" r="5" />
+                        <circle cx="112" cy="256" r="5" />
+                      </g>
+                    </svg>
+                    <span className="qh-cir-label qh-cir-label--jet">
+                      <small>250 hPa</small>
+                      <strong>JET / 急流</strong>
+                    </span>
+                    <span className="qh-cir-label qh-cir-label--cell">
+                      <small>ZONAL MEAN</small>
+                      <strong>三圈环流</strong>
+                    </span>
+                  </div>
+                </a>
               </div>
 
             </div>
@@ -971,6 +1078,9 @@ export default function HomePage({
             </button>
             <button onClick={enterAtmosphere} type="button">
               大气受力实验室
+            </button>
+            <button onClick={enterGlobalCirculation} type="button">
+              全球大气环流实验室
             </button>
             <a href="#home">返回顶部 ↑</a>
           </div>

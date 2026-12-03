@@ -78,8 +78,8 @@ for (const viewport of viewports) {
     `${viewport.name} 首页仍保留重复的三大板块卡片`,
   )
   check(
-    (await page.locator('.home-lab-card').count()) === 3,
-    `${viewport.name} 首页可视化实验室入口不是三个`,
+    (await page.locator('.home-lab-card').count()) === 4,
+    `${viewport.name} 首页可视化实验室入口不是四个`,
   )
   check(
     (await page.locator('.brand__text').innerText()) === '泉盒子的GeoHub',
@@ -99,7 +99,10 @@ for (const viewport of viewports) {
       (await page.getByRole('heading', { name: /可视化实验室/ }).count()) >= 1,
     `${viewport.name} 首页资料、实验室或讨论区块缺失`,
   )
-  const sectionOrder = await page.locator('main h2').allInnerTexts()
+  // 标题允许通过视觉换行增强排版；顺序校验忽略空白，避免把合理换行误判为缺字。
+  const sectionOrder = (await page.locator('main h2').allInnerTexts()).map((text) =>
+    text.replace(/\s+/g, ''),
+  )
   const aboutIndex = sectionOrder.findIndex((text) =>
     text.includes('面向地理学学习的资料共享与可视化平台'),
   )
@@ -138,7 +141,7 @@ for (const viewport of viewports) {
     (await page.locator('.lab-group h2').allInnerTexts()).includes('GIS与遥感'),
     `${viewport.name} 实验室分类没有改为 GIS与遥感`,
   )
-  check((await page.locator('.lab-card').count()) === 3, `${viewport.name} 实验室卡片数量错误`)
+  check((await page.locator('.lab-card').count()) === 4, `${viewport.name} 实验室卡片数量错误`)
   check(
     (await page.locator('.lab-card img').evaluateAll((images) => images.every((image) => image.complete))),
     `${viewport.name} 实验室截图未加载`,
@@ -170,13 +173,16 @@ await gotoAndSettle(page, '/visualization', '.lab-card')
 
 for (const [label, selector] of [
   ['进入大气水平运动受力实验室', '.atf-app'],
+  ['进入全球大气环流实验室', '.cir-app'],
   ['进入杜能环实验室', '.app-shell'],
   ['进入Dijkstra 最短路径实验室', '.dk-page'],
 ]) {
   await gotoAndSettle(page, '/visualization', '.lab-card')
   await page.getByRole('link', { name: label, exact: true }).click()
   const frame = page.frameLocator('.lab-runtime__frame')
-  await frame.locator(selector).first().waitFor({ timeout: 20_000 })
+  await frame.locator(selector).first().waitFor({
+    timeout: selector === '.cir-app' ? 90_000 : 20_000,
+  })
   check(page.url().includes('/visualization/'), `${label} 没有进入对应沉浸路由`)
   await page.screenshot({
     path: resolve(outputDir, `lab-${label.slice(0, 6)}.png`),
@@ -185,7 +191,7 @@ for (const [label, selector] of [
 }
 
 await gotoAndSettle(page, '/visualization', '.lab-card')
-await page.getByRole('link', { name: '杜能环实验室' }).click()
+await page.getByRole('link', { name: '进入杜能环实验室', exact: true }).click()
 let frame = page.frameLocator('.lab-runtime__frame')
 await frame.locator('.app-shell').waitFor({ timeout: 20_000 })
 await frame.locator('.app-theme-toggle').click()
@@ -217,6 +223,6 @@ if (failures.length) {
   for (const failure of failures) console.error(`- ${failure}`)
   process.exitCode = 1
 } else {
-  console.log(`ACCEPTANCE OK · ${viewports.length} 个视口 · 三板块/三分类/三个实验/主题同步/返回路径`)
+  console.log(`ACCEPTANCE OK · ${viewports.length} 个视口 · 三板块/三分类/四个实验/主题同步/返回路径`)
   console.log(`截图目录：${outputDir}`)
 }

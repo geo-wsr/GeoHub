@@ -22,7 +22,7 @@
 - 语言与时区：`LANGUAGE_CODE = 'zh-hans'`、`TIME_ZONE = 'Asia/Shanghai'`
 - 三级角色：游客（只读）/ 注册用户（下载、评论、发帖、提交上传）/ 管理员（审核、管理全站内容）
 - 前台三大板块：资料分享 / 论坛 / 可视化实验室；首页由站点标志进入
-- 可视化实验室按自然地理 / 人文地理 / GIS与遥感分类，现含杜能环、Dijkstra、大气受力三套实验
+- 可视化实验室按自然地理 / 人文地理 / GIS与遥感分类，现含杜能环、Dijkstra、大气受力、全球大气环流四套实验
 - 已是 git 仓库：分支 `main`，首个提交 `761034d`，远端 `https://github.com/geo-wsr/GeoHub.git`
 - 生产环境是「境外 Serverless」，**不需要 ICP 备案**；只要换成境内服务器/境内 CDN 就必须备案
 - 所有源码使用 UTF-8，注释与界面文案为中文
@@ -191,6 +191,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 | `DELETE attachments/{id}/` | 仅上传者或 staff |
 | `POST auth/csrf\|login\|logout\|register/`、`GET auth/me/` | 会话认证；`auth/csrf/` 同时返回 csrftoken（跨域时前端读不到 Cookie） |
 | `GET auth/providers/` | 第三方登录可用性与入口地址（GitHub） |
+| `GET atmosphere/snapshot/?time=YYYY-MM-DDTHH:00` | 全球大气环流实验室：按 UTC 整点返回 GFS 教学网格、地面风/气压、250 hPa 急流与纬向平均剖面；无需登录 |
 | `/accounts/github/login/`（后端页面） | allauth 的 GitHub OAuth 入口与回调，成功后 302 回 `<FRONTEND_URL>/oauth/callback` |
 | `GET search/?q=` | 全局搜索，同时返回 `materials` 与 `topics` |
 | `GET profile/`、`favorites/`、`my-comments/`、`downloads/`、`my-topics/`、`my-posts/` | 个人中心（需登录） |
@@ -279,6 +280,11 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 14. **对象存储下 `material.file.path` 会抛 `NotImplementedError`。**
     `download` action 已捕获它并 302 到 `material.file.url`（省后端带宽、避开 Render 的响应限制）；
     改动下载逻辑时别把这条分支删掉，否则 R2 一旦启用下载就 500。
+15. **全球大气场依赖第三方数据源，必须保留缓存与批量取数。**
+    `web/atmosphere.py` 通过 Open-Meteo 的 `gfs_global` 产品获取单一 UTC 时次：
+    地图使用 20° 教学抽样网格，剖面按气压层分批并行请求，再由后端压缩为小 JSON。
+    前端只调用 `/api/atmosphere/snapshot/`，不要在浏览器直接拼第三方请求或解析 GRIB；
+    修改时保留日期范围校验、上游超时、429 重试和 Django 缓存，否则 Render 容易被慢请求拖垮。
 
 ## 8. 验证方式
 
@@ -286,7 +292,7 @@ Get-CimInstance Win32_Process -Filter "Name='python.exe'" |
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test web     # 37 个接口测试；改权限/审核后必跑
+.\.venv\Scripts\python.exe manage.py test web     # 57 个测试；改权限、审核或数据接口后必跑
 Invoke-WebRequest http://127.0.0.1:8000/api/categories/ -UseBasicParsing
 ```
 
@@ -320,13 +326,14 @@ print([hex(ord(c)) for c in value])
 - **上传审核**：普通用户提交进队列；管理员审核台 `/review` 通过/驳回（驳回必填理由）；
   个人中心按状态展示（待审核黄 / 已通过绿 / 已驳回红 + 驳回原因）
 - 三级权限前后端双重校验；首页「热门讨论」；全局搜索同时匹配资料与帖子
-- **自动化测试**：`web/tests.py` 覆盖三级权限、审核闭环、楼层结构、编辑与通知，共 28 个用例
+- **自动化测试**：`web/tests.py` 与 `web/test_atmosphere.py` 覆盖三级权限、审核闭环、
+  楼层结构、编辑与通知、全球大气场校验，共 57 个用例
 - **审核流水与站内通知**：`ReviewLog` 记录提交/通过/驳回/重提；`Notification` 推送审核结果与回复
   （头部铃铛 + 个人中心「站内通知」页）
 - **驳回后重新提交**：作者在资料详情点「修改并重新提交」→ 表单预填 → 保存后自动回到待审核
 - **帖子置顶 / 精华**：管理员在帖子详情页操作，置顶帖在列表始终最前
 - **评论与楼层回复可编辑**：行内编辑并保留"已编辑"标记
-- **接口限流**：全站兜底 + 登录/注册 + 上传三档（见 `web/throttles.py`）
+- **接口限流**：全站兜底 + 登录/注册 + 上传 + 全球大气场四档（见 `web/throttles.py`）
 - **后端离线提示**：网络层失败或路由分片加载失败时，顶部显示全局横幅（含接口地址与「重试」按钮），
   任一请求成功即自动恢复，避免"点了没反应"被误认为功能故障
 - **Markdown 渲染**：论坛正文 / 楼层回复 / 资料评论统一支持 Markdown（前端渲染：
@@ -363,6 +370,10 @@ print([hex(ord(c)) for c in value])
   文件存 Supabase Storage 桶 `geohub-media`（无国际卡，改用 Supabase 而非 R2）；
   生产库已 `seed_data`（5 分类 + 6 板块）并建好超级管理员 `quanhezi`
 - 超级管理员已创建（用户名 `quanhezi`；**密码不记录在本文件**，需要时问维护者）
+- **全球大气环流实验室**：自选 2022-01-01 之后的 UTC 整点，后端经 Open-Meteo 获取
+  NOAA GFS 全球场并缓存；提供地面气压/10 m 风、250 hPa 急流/500 hPa 高度、
+  纬向平均经向质量流函数三视图。地图使用 Equal Earth 投影，20° 原始网格双线性显示，
+  数据源可追溯且无需新增密钥。
 
 尚未做，接到相关需求时按需补齐：
 

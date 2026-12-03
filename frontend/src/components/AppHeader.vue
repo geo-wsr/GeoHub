@@ -23,9 +23,57 @@ const isAdmin = computed(() => Boolean(authState.user?.is_staff))
 
 // 主站三大板块；首页由左侧站点标志进入。
 const NAV = [
-  { key: 'materials', label: '资料分享', to: { name: 'materials' } },
-  { key: 'forum', label: '论坛', to: { name: 'forum' } },
-  { key: 'visualization', label: '可视化实验室', to: { name: 'visualization' } },
+  {
+    key: 'materials',
+    label: '资料分享',
+    to: { name: 'materials' },
+    children: [
+      { label: '全部资料', icon: 'folder', to: { name: 'materials' } },
+      {
+        label: '下载最多',
+        icon: 'download',
+        to: { name: 'materials', query: { ordering: 'downloads' } },
+      },
+      { label: '上传资料', icon: 'upload', to: { name: 'upload' } },
+    ],
+  },
+  {
+    key: 'forum',
+    label: '论坛',
+    to: { name: 'forum' },
+    children: [
+      { label: '全部讨论', icon: 'comment', to: { name: 'forum' } },
+      {
+        label: '热门话题',
+        icon: 'sort',
+        to: { name: 'forum', query: { ordering: 'hot' } },
+      },
+      { label: '发起讨论', icon: 'plus', to: { name: 'topic-new' } },
+    ],
+  },
+  {
+    key: 'visualization',
+    label: '可视化实验室',
+    to: { name: 'visualization' },
+    children: [
+      { label: '实验索引', icon: 'layers', to: { name: 'visualization' } },
+      {
+        label: '自然地理',
+        icon: 'globe',
+        to: { name: 'visualization', hash: '#physical' },
+      },
+      {
+        label: '人文地理',
+        icon: 'building',
+        to: { name: 'visualization', hash: '#human' },
+      },
+      {
+        label: 'GIS与遥感',
+        icon: 'satellite',
+        to: { name: 'visualization', hash: '#gis' },
+      },
+    ],
+  },
 ]
 
 const activeNav = computed(() => {
@@ -93,15 +141,35 @@ async function handleLogout() {
       </RouterLink>
 
       <nav class="main-nav" aria-label="主导航">
-        <RouterLink
+        <div
           v-for="item in NAV"
           :key="item.key"
-          class="main-nav__link"
-          :class="{ 'is-active': activeNav === item.key }"
-          :to="item.to"
+          class="main-nav__group"
         >
-          {{ item.label }}
-        </RouterLink>
+          <RouterLink
+            class="main-nav__link"
+            :class="{ 'is-active': activeNav === item.key }"
+            :to="item.to"
+            aria-haspopup="menu"
+          >
+            {{ item.label }}
+            <AppIcon class="main-nav__chevron" name="chevronRight" :size="12" />
+          </RouterLink>
+
+          <div class="main-nav__submenu" role="menu">
+            <RouterLink
+              v-for="child in item.children"
+              :key="child.label"
+              :to="child.to"
+              role="menuitem"
+            >
+              <span class="main-nav__submenu-icon">
+                <AppIcon :name="child.icon" :size="17" />
+              </span>
+              <span>{{ child.label }}</span>
+            </RouterLink>
+          </div>
+        </div>
       </nav>
 
       <div class="header-actions">
@@ -245,31 +313,48 @@ async function handleLogout() {
   right: 0;
   z-index: 50;
   height: var(--nav-height);
-  /* 毛玻璃 + 半透明背景，滚动时再叠加阴影 */
-  background: var(--bg-nav);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
-  border-bottom: 1px solid transparent;
-  transition: box-shadow var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
-    background-color var(--dur-theme) var(--ease);
+  background: transparent;
+  border: 0;
+  pointer-events: none;
 }
 
-.site-header.is-scrolled {
-  border-bottom-color: var(--border);
+.site-header__inner {
+  pointer-events: auto;
+  height: 62px;
+  margin-top: 10px;
+  padding: 0 12px 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.12), transparent 42%),
+    color-mix(in srgb, var(--bg-nav-solid) 54%, transparent);
   box-shadow: var(--shadow-nav);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(190%);
+  transition: background-color var(--dur-theme) var(--ease),
+    border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.site-header.is-scrolled .site-header__inner {
+  border-color: var(--border-strong);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.16), transparent 42%),
+    color-mix(in srgb, var(--bg-nav-solid) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 24px 56px -30px rgb(0 20 20 / 0.62);
 }
 
 .site-header__inner {
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 100%;
+  gap: 24px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   flex: none;
   color: var(--text-1);
   font-size: var(--fs-h3);
@@ -283,56 +368,157 @@ async function handleLogout() {
 .brand__logo {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: #fff;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 11px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.2), transparent 45%),
+    var(--color-primary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 8px 18px -10px var(--color-primary-glow);
+  color: var(--on-primary);
 }
 
 .main-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 3px;
   flex: 1;
   min-width: 0;
 }
 
+.main-nav__group {
+  position: relative;
+}
+
 .main-nav__link {
   position: relative;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
   color: var(--text-2);
   font-size: var(--fs-h3);
   font-weight: var(--fw-medium);
   white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
+}
+
+.main-nav__chevron {
+  opacity: 0.5;
+  transform: rotate(90deg);
+  transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.main-nav__group:hover .main-nav__chevron,
+.main-nav__group:focus-within .main-nav__chevron {
+  opacity: 1;
+  transform: rotate(-90deg) translateX(1px);
+}
+
+.main-nav__submenu {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 60;
+  display: grid;
+  min-width: 220px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg-nav-solid) 96%, transparent);
+  box-shadow: var(--shadow-card-hover);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, -5px, 0) scale(0.97);
+  transform-origin: top left;
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    visibility 0s linear 180ms;
+}
+
+.main-nav__group:hover .main-nav__submenu,
+.main-nav__group:focus-within .main-nav__submenu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition-delay: 0s;
+}
+
+.main-nav__submenu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: var(--fs-h4);
+  white-space: nowrap;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+.main-nav__submenu a:hover,
+.main-nav__submenu a:focus-visible {
+  background: var(--bg-hover);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.main-nav__submenu-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 .main-nav__link::after {
   content: '';
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -2px;
-  height: 2px;
+  left: 50%;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
   background: var(--color-primary);
-  transform: scaleX(0);
-  transition: transform var(--dur-fast) var(--ease);
+  opacity: 0;
+  transform: translateX(-50%) scale(0);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 
 .main-nav__link:hover,
 .main-nav__link.is-active {
   color: var(--color-primary);
+  text-decoration: none;
 }
 
-.main-nav__link:hover::after,
+.main-nav__link.is-active {
+  border-color: var(--border);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
 .main-nav__link.is-active::after {
-  transform: scaleX(1);
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   flex: none;
 }
 
@@ -343,7 +529,8 @@ async function handleLogout() {
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-2);
   cursor: pointer;
 }
@@ -355,19 +542,25 @@ async function handleLogout() {
 
 .mobile-nav-panel {
   position: fixed;
-  top: var(--nav-height);
-  left: 0;
-  right: 0;
+  top: calc(var(--nav-height) - 6px);
+  left: 12px;
+  right: 12px;
   z-index: 49;
-  padding: 12px var(--gutter) 20px;
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-nav-solid);
-  box-shadow: var(--shadow-nav);
+  padding: 14px 18px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.12), transparent 44%),
+    color-mix(in srgb, var(--bg-nav-solid) 86%, transparent);
+  box-shadow: var(--shadow-card-hover);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+  pointer-events: auto;
 }
 
 .mobile-nav-links {
   display: grid;
-  max-width: var(--max-width);
+  max-width: calc(var(--max-width) - 24px);
   margin: 0 auto;
 }
 
@@ -385,6 +578,7 @@ async function handleLogout() {
 .mobile-nav-links a.is-active {
   color: var(--color-primary);
   font-weight: var(--fw-semibold);
+  background: var(--color-primary-soft);
 }
 
 .mobile-search {
@@ -396,8 +590,9 @@ async function handleLogout() {
   margin: 14px auto 0;
   padding-left: 12px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-3);
 }
 
@@ -416,9 +611,9 @@ async function handleLogout() {
   align-self: stretch;
   padding: 0 16px;
   border: 0;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--on-primary);
   cursor: pointer;
 }
 
@@ -448,10 +643,12 @@ async function handleLogout() {
 
 .search__input {
   width: 200px;
+  min-height: 36px;
   padding: 7px 12px 7px 32px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-1);
   font-family: inherit;
   font-size: var(--fs-small);
@@ -478,7 +675,8 @@ async function handleLogout() {
   height: 34px;
   border: 1px solid var(--border);
   border-radius: 50%;
-  background: var(--bg-card);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-2);
   transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
@@ -496,7 +694,7 @@ async function handleLogout() {
   padding: 0 4px;
   border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 10px;
   line-height: 16px;
   text-align: center;
@@ -504,9 +702,11 @@ async function handleLogout() {
 
 .user-entry__trigger {
   display: block;
-  padding: 0;
-  border: 0;
-  background: none;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   cursor: pointer;
 }
 
@@ -515,10 +715,10 @@ async function handleLogout() {
   top: calc(100% + 10px);
   right: 0;
   min-width: 200px;
-  padding: 6px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
+  padding: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bg-nav-solid) 96%, transparent);
   box-shadow: var(--shadow-card-hover);
 }
 
@@ -542,7 +742,7 @@ async function handleLogout() {
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   background: none;
   color: var(--text-2);
   font-size: var(--fs-body);
@@ -574,7 +774,7 @@ async function handleLogout() {
   }
 
   .main-nav {
-    gap: 16px;
+    gap: 2px;
   }
 
   .search__input {
@@ -584,6 +784,9 @@ async function handleLogout() {
 
 @media (max-width: 840px) {
   .site-header__inner {
+    height: 58px;
+    margin-top: 8px;
+    padding: 0 10px;
     justify-content: space-between;
     gap: 10px;
   }
@@ -600,6 +803,11 @@ async function handleLogout() {
   .mobile-nav-toggle {
     display: grid;
   }
+
+  .mobile-nav-panel {
+    left: 8px;
+    right: 8px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -611,6 +819,7 @@ async function handleLogout() {
   .brand__logo {
     width: 28px;
     height: 28px;
+    border-radius: 9px;
   }
 
   .header-actions {

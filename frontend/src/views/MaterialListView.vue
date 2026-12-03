@@ -111,7 +111,7 @@ onMounted(async () => {
 <template>
   <div class="container list-page">
     <header class="list-head">
-      <div>
+      <div v-reveal="{ variant: 'wipe' }">
         <h1>{{ activeCategoryName }}</h1>
         <p class="list-head__desc">
           共 <span class="num">{{ total }}</span> 份资料
@@ -151,7 +151,7 @@ onMounted(async () => {
 
     <div class="list-body">
       <!-- 左侧分类筛选栏 -->
-      <aside class="filter card">
+      <aside v-reveal="{ delay: 70 }" class="filter card glass-panel">
         <h3 class="filter__title">
           <AppIcon name="filter" :size="16" />
           分类筛选
@@ -224,7 +224,12 @@ onMounted(async () => {
 
         <template v-else>
           <div class="grid">
-            <MaterialCard v-for="item in materials" :key="item.id" :material="item" />
+            <MaterialCard
+              v-for="(item, index) in materials"
+              :key="item.id"
+              v-reveal="{ delay: (index % 6) * 45 }"
+              :material="item"
+            />
           </div>
           <PaginationBar
             :page="page"
@@ -240,21 +245,31 @@ onMounted(async () => {
 
 <style scoped>
 .list-page {
-  padding-top: 28px;
-  padding-bottom: 24px;
+  padding-top: 42px;
+  padding-bottom: 72px;
 }
 
 .list-head {
   display: flex;
-  align-items: flex-end;
+  align-items: end;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5vw, 68px);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
 }
 
 .list-head__desc {
-  margin-top: 4px;
+  margin-top: 12px;
   color: var(--text-3);
   font-size: var(--fs-small);
 }
@@ -269,10 +284,12 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
+  min-height: 38px;
+  padding: 5px 13px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-card);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--text-2);
   transition: border-color var(--dur-fast) var(--ease);
 }
@@ -304,7 +321,8 @@ onMounted(async () => {
 .filter {
   position: sticky;
   top: calc(var(--nav-height) + 24px);
-  padding: 16px;
+  padding: 18px;
+  border-radius: 26px;
 }
 
 .filter__title {
@@ -374,7 +392,7 @@ onMounted(async () => {
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 12px;
   background: none;
   color: var(--text-2);
   font-size: var(--fs-h4);
@@ -389,7 +407,10 @@ onMounted(async () => {
 }
 
 .filter__item.is-active {
-  background: var(--color-primary-soft);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 0.1), transparent 48%),
+    var(--color-primary-soft);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   color: var(--color-primary);
   font-weight: var(--fw-medium);
 }
@@ -405,13 +426,13 @@ onMounted(async () => {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1100px) {
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -427,6 +448,21 @@ onMounted(async () => {
   .filter__list {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .list-page {
+    padding-top: 28px;
+    padding-bottom: 48px;
+  }
+
+  .list-head h1 {
+    font-size: 46px;
   }
 
   .grid {

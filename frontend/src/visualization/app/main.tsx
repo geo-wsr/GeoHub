@@ -15,16 +15,27 @@ import { getInitialTheme, type Theme } from "./theme";
 const App = lazy(() => import("./App"));
 const DijkstraLab = lazy(() => import("./dijkstra/DijkstraLab"));
 const AtmosphericLab = lazy(() => import("./atmosphere/AtmosphericLab"));
+const GlobalCirculationLab = lazy(
+  () => import("./circulation/GlobalCirculationLab"),
+);
 const AtmosphereUnavailable = lazy(
   () => import("./atmosphere/AtmosphereUnavailable"),
 );
 
-type PlatformView = "home" | "von-thunen" | "dijkstra" | "atmosphere";
+type PlatformView =
+  | "home"
+  | "von-thunen"
+  | "dijkstra"
+  | "atmosphere"
+  | "global-circulation";
 
 function viewFromHash(): PlatformView {
   if (window.location.hash.startsWith("#von-thunen")) return "von-thunen";
   if (window.location.hash.startsWith("#dijkstra")) return "dijkstra";
   if (window.location.hash.startsWith("#atmosphere")) return "atmosphere";
+  if (window.location.hash.startsWith("#global-circulation")) {
+    return "global-circulation";
+  }
   return "home";
 }
 
@@ -44,6 +55,20 @@ function returnToVisualizationPortal() {
   );
 }
 
+function documentTitleForView(view: PlatformView): string {
+  if (view === "von-thunen") return "杜能环 · 泉盒子的GeoHub";
+  if (view === "dijkstra") return "Dijkstra 最短路径 · 泉盒子的GeoHub";
+  if (view === "atmosphere") {
+    return ATMOSPHERE_ENABLED
+      ? "大气水平运动受力 · 泉盒子的GeoHub"
+      : "大气受力实验室 · 暂未开放 · 泉盒子的GeoHub";
+  }
+  if (view === "global-circulation") {
+    return "全球大气环流 · 泉盒子的GeoHub";
+  }
+  return "可视化实验室 · 泉盒子的GeoHub";
+}
+
 function PlatformRoot() {
   const [view, setView] = useState<PlatformView>(viewFromHash);
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
@@ -52,16 +77,7 @@ function PlatformRoot() {
     function syncRoute() {
       const nextView = viewFromHash();
       setView(nextView);
-      document.title =
-        nextView === "von-thunen"
-          ? "杜能环 · 泉盒子的GeoHub"
-          : nextView === "dijkstra"
-            ? "Dijkstra 最短路径 · 泉盒子的GeoHub"
-            : nextView === "atmosphere"
-              ? ATMOSPHERE_ENABLED
-                ? "大气水平运动受力 · 泉盒子的GeoHub"
-                : "大气受力实验室 · 暂未开放 · 泉盒子的GeoHub"
-          : "可视化实验室 · 泉盒子的GeoHub";
+      document.title = documentTitleForView(nextView);
       window.scrollTo({ top: 0, behavior: "auto" });
     }
 
@@ -141,6 +157,18 @@ function PlatformRoot() {
     );
   }
 
+  if (view === "global-circulation") {
+    return (
+      <Suspense fallback={<RouteLoading />}>
+        <GlobalCirculationLab
+          onBackHome={returnToVisualizationPortal}
+          onToggleTheme={toggleTheme}
+          theme={theme}
+        />
+      </Suspense>
+    );
+  }
+
   return (
     <HomePage
       atmosphereEnabled={ATMOSPHERE_ENABLED}
@@ -152,6 +180,9 @@ function PlatformRoot() {
       }}
       onEnterAtmosphere={() => {
         window.location.hash = "atmosphere";
+      }}
+      onEnterGlobalCirculation={() => {
+        window.location.hash = "global-circulation";
       }}
       onToggleTheme={toggleTheme}
       theme={theme}

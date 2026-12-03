@@ -2668,7 +2668,7 @@
 }
 
 .qh-experiment-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   align-items: stretch;
 }
@@ -2787,6 +2787,101 @@
   --qh-dark-ink: #f4f8fc;
   --qh-logo-accent: #81bcaa;
   background: var(--qh-panel);
+}
+
+.qh-home .qh-circulation-card,
+.qh-home[data-theme="dark"] .qh-circulation-card {
+  --qh-dark-panel: #1d4742;
+  --qh-dark-ink: #f1f6f2;
+  --qh-logo-accent: #d8b277;
+  background: var(--qh-panel);
+}
+
+.qh-circulation-visual > svg {
+  top: 48%;
+  left: 53%;
+  width: 108%;
+}
+
+.qh-cir-globe ellipse,
+.qh-cir-globe path {
+  stroke: color-mix(in srgb, var(--qh-dark-ink) 18%, transparent);
+  stroke-width: 0.9;
+}
+
+.qh-cir-globe ellipse:nth-child(2) {
+  stroke-dasharray: 4 6;
+}
+
+.qh-cir-globe ellipse:nth-child(3) {
+  stroke: color-mix(in srgb, var(--qh-dark-ink) 11%, transparent);
+}
+
+.qh-cir-jets path {
+  stroke: #e5a46d;
+  stroke-linecap: round;
+  stroke-width: 3.2;
+}
+
+.qh-cir-jets path:nth-child(2) {
+  stroke: #e6c47e;
+  stroke-dasharray: 12 7;
+  stroke-width: 2.6;
+}
+
+.qh-cir-winds path {
+  stroke: color-mix(in srgb, var(--qh-dark-ink) 58%, transparent);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.qh-cir-winds path:nth-child(3) {
+  stroke: #82bca9;
+  stroke-width: 2.2;
+}
+
+.qh-cir-points circle {
+  fill: var(--qh-dark-panel);
+  stroke: var(--qh-dark-ink);
+  stroke-width: 1.8;
+}
+
+.qh-cir-label {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  color: var(--qh-dark-ink);
+  background: color-mix(in srgb, #1d4742 76%, transparent);
+  border: 1px solid color-mix(in srgb, var(--qh-dark-ink) 22%, transparent);
+  border-radius: 7px;
+  backdrop-filter: blur(8px);
+}
+
+.qh-cir-label small {
+  color: currentColor;
+  font-family: var(--qh-mono);
+  font-size: 6.5px;
+  letter-spacing: 0.07em;
+  opacity: 0.58;
+}
+
+.qh-cir-label strong {
+  color: currentColor;
+  font-family: var(--qh-display);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.qh-cir-label--jet {
+  top: 17px;
+  right: 15px;
+}
+
+.qh-cir-label--cell {
+  bottom: 16px;
+  left: 15px;
 }
 
 @media (max-width: 1150px) {

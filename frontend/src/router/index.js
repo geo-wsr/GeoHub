@@ -52,7 +52,7 @@ const router = createRouter({
       meta: { title: '可视化实验室' },
     },
     {
-      path: '/visualization/:lab(von-thunen|dijkstra|atmosphere)',
+      path: '/visualization/:lab(von-thunen|dijkstra|atmosphere|global-circulation)',
       name: 'visualization-lab',
       component: () => import('@/views/VisualizationLabView.vue'),
       props: true,
@@ -108,7 +108,19 @@ const router = createRouter({
       meta: { title: '页面不存在' },
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to, from, savedPosition) => {
+    if (savedPosition) return savedPosition
+    if (to.hash) {
+      return {
+        el: to.hash,
+        top: 92,
+        behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      }
+    }
+    return { top: 0 }
+  },
 })
 
 // 需要登录的页面先确认当前用户，未登录则带 redirect 跳转登录页

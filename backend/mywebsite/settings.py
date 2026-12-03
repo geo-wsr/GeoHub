@@ -284,6 +284,7 @@ REST_FRAMEWORK = {
         'burst': '600/min',
         'auth': '10/min',
         'upload': '30/hour',
+        'atmosphere': '30/min',
     },
 }
 

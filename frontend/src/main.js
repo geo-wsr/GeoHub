@@ -1,11 +1,15 @@
 import { createApp } from 'vue'
 
 import App from './App.vue'
+import reveal from './directives/reveal'
 import router from './router'
 import { isLoadFailure, markOffline } from './stores/connection'
 import './assets/base.css'
 
-createApp(App).use(router).mount('#app')
+const app = createApp(App)
+app.directive('reveal', reveal)
+app.use(router)
+app.mount('#app')
 
 // —— 资源加载失败的兜底捕获 ——
 // Vue Router 的 onError 覆盖不到所有情况（例如 Vite 预加载 CSS 失败时抛出的

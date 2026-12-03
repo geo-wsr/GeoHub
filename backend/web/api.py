@@ -29,6 +29,11 @@ from rest_framework.permissions import (
 )
 from rest_framework.response import Response
 
+from .atmosphere import (
+    AtmosphereDataError,
+    build_snapshot,
+    normalize_requested_time,
+)
 from .models import (
     Attachment,
     Category,
@@ -65,7 +70,11 @@ from .serializers import (
     TopicWriteSerializer,
     UserBriefSerializer,
 )
-from .throttles import AuthRateThrottle, UploadRateThrottle
+from .throttles import (
+    AtmosphereRateThrottle,
+    AuthRateThrottle,
+    UploadRateThrottle,
+)
 
 User = get_user_model()
 
@@ -231,6 +240,38 @@ def auth_providers(request):
             }
         }
     )
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+@throttle_classes([AtmosphereRateThrottle])
+def atmosphere_snapshot_view(request):
+    """返回某一 UTC 整点的全球 GFS 教学网格与纬向平均剖面。"""
+    raw_time = request.query_params.get('time')
+    if raw_time and len(raw_time) > 40:
+        return Response(
+            {'detail': '时间参数过长。'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    try:
+        requested_at = normalize_requested_time(raw_time)
+    except ValueError as exc:
+        return Response(
+            {'detail': str(exc)},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        snapshot = build_snapshot(requested_at)
+    except AtmosphereDataError as exc:
+        return Response(
+            {'detail': str(exc)},
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
+    response = Response(snapshot)
+    response['Cache-Control'] = 'public, max-age=900'
+    return response
 
 
 # --------------------------------------------------------------------------

@@ -18,3 +18,8 @@ class AuthRateThrottle(AnonRateThrottle):
 class UploadRateThrottle(UserRateThrottle):
     # 资料上传 / 提交按用户限流
     scope = 'upload'
+
+
+class AtmosphereRateThrottle(AnonRateThrottle):
+    # 全球大气场需要访问第三方接口，单独限制匿名查询频率。
+    scope = 'atmosphere'
