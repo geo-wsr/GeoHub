@@ -14,6 +14,8 @@ const props = defineProps({
   horizontal: { type: Boolean, default: false },
   /** 首页主编推荐位：更大的标题、更完整的摘要与独立光场 */
   featured: { type: Boolean, default: false },
+  /** 首页索引卡片：隐藏说明文字，只保留关键信息 */
+  compact: { type: Boolean, default: false },
 })
 
 const router = useRouter()
@@ -46,9 +48,13 @@ async function toggleFavorite() {
 <template>
   <article
     class="m-card card"
-    :class="{ 'm-card--horizontal': horizontal, 'm-card--featured': featured }"
+    :class="{
+      'm-card--horizontal': horizontal,
+      'm-card--featured': featured,
+      'm-card--compact': compact,
+    }"
   >
-    <span v-if="featured" class="m-card__feature">FEATURED / RECENT</span>
+    <span v-if="featured && !compact" class="m-card__feature">FEATURED / RECENT</span>
 
     <div class="m-card__top">
       <span class="m-card__cat">
@@ -66,7 +72,7 @@ async function toggleFavorite() {
       {{ material.title }}
     </RouterLink>
 
-    <p class="m-card__desc">{{ material.description || '暂无简介' }}</p>
+    <p v-if="!compact" class="m-card__desc">{{ material.description || '暂无简介' }}</p>
 
     <div class="m-card__tags">
       <RouterLink
@@ -153,6 +159,24 @@ async function toggleFavorite() {
     0 0 0 48px rgb(var(--brand-primary-rgb) / 0.025),
     0 0 0 96px rgb(var(--brand-primary-rgb) / 0.018);
   pointer-events: none;
+}
+
+.m-card--compact {
+  min-height: 218px;
+  padding: 22px;
+}
+
+.m-card--compact .m-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.2vw, 31px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+}
+
+.m-card--compact .m-card__title,
+.m-card--compact .m-card__tags {
+  margin-top: 4px;
 }
 
 .m-card__feature {

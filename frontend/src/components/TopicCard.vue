@@ -7,6 +7,7 @@ import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
   topic: { type: Object, required: true },
+  compact: { type: Boolean, default: false },
 })
 
 // 板块图标复用资料分类的线性图标映射
@@ -14,7 +15,7 @@ const iconName = computed(() => categoryIcon(props.topic.board?.slug))
 </script>
 
 <template>
-  <article class="t-card card">
+  <article class="t-card card" :class="{ 't-card--compact': compact }">
     <div class="t-card__top">
       <RouterLink
         class="t-card__board"
@@ -34,7 +35,7 @@ const iconName = computed(() => categoryIcon(props.topic.board?.slug))
       {{ topic.title }}
     </RouterLink>
 
-    <p class="t-card__summary">{{ topic.summary }}</p>
+    <p v-if="!compact" class="t-card__summary">{{ topic.summary }}</p>
 
     <div v-if="topic.tags?.length" class="t-card__tags">
       <RouterLink
@@ -76,6 +77,19 @@ const iconName = computed(() => categoryIcon(props.topic.board?.slug))
   /* 与资料卡片一致的悬浮反馈 */
   transform: translateY(-2px);
   box-shadow: var(--shadow-card-hover);
+}
+
+.t-card--compact {
+  min-height: 184px;
+  padding: 20px;
+}
+
+.t-card--compact .t-card__title {
+  font-family: var(--font-display);
+  font-size: clamp(23px, 2.4vw, 31px);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
 }
 
 .t-card__top {

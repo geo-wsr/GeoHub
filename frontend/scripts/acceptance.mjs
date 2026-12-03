@@ -58,6 +58,32 @@ async function gotoAndSettle(page, path, readySelector) {
   await page.locator(readySelector).first().waitFor()
 }
 
+async function loadLazyImages(page, selector) {
+  const images = page.locator(selector)
+  const count = await images.count()
+  for (let index = 0; index < count; index += 1) {
+    const image = images.nth(index)
+    await image.scrollIntoViewIfNeeded()
+    await image.evaluate(async (element) => {
+      if (!element.complete) {
+        await new Promise((resolve, reject) => {
+          element.addEventListener('load', resolve, { once: true })
+          element.addEventListener('error', reject, { once: true })
+        })
+      }
+      await element.decode?.().catch(() => {})
+    })
+  }
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('.home-material-grid, .home-labs__grid, .topic-grid, .lab-jump')
+      .forEach((element) => {
+        element.scrollLeft = 0
+      })
+    window.scrollTo(0, 0)
+  })
+}
+
 for (const viewport of viewports) {
   const page = await preparePage(viewport)
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
@@ -78,8 +104,24 @@ for (const viewport of viewports) {
     `${viewport.name} 首页仍保留重复的三大板块卡片`,
   )
   check(
-    (await page.locator('.home-lab-card').count()) === 4,
-    `${viewport.name} 首页可视化实验室入口不是四个`,
+    (await page.locator('.home-lab-card').count()) === 3,
+    `${viewport.name} 首页可视化实验室入口不是三个`,
+  )
+  check(
+    (await page.locator('.home-material-grid .m-card').count()) === 3,
+    `${viewport.name} 首页最新资料不是三张精简卡片`,
+  )
+  check(
+    (await page.locator('.topic-grid .t-card').count()) === 2,
+    `${viewport.name} 首页热门讨论不是两张精简卡片`,
+  )
+  check(
+    (await page.locator('.m-card__desc, .t-card__summary').count()) === 0,
+    `${viewport.name} 首页卡片仍显示说明小字`,
+  )
+  check(
+    (await page.locator('.narrative, .more-info-trigger').count()) === 0,
+    `${viewport.name} 首页仍保留长说明区块`,
   )
   check(
     (await page.locator('.brand__text').innerText()) === '泉盒子的GeoHub',
@@ -112,6 +154,19 @@ for (const viewport of viewports) {
     aboutIndex >= 0 && latestIndex > aboutIndex && labIndex > latestIndex,
     `${viewport.name} 首页没有按关于本站、资料、实验室的顺序组织`,
   )
+  await loadLazyImages(page, '.home-lab-card img')
+  check(
+    (await page.locator('.home-lab-card img').evaluateAll((images) =>
+      images.every((image) => image.complete && image.naturalWidth > 0),
+    )),
+    `${viewport.name} 首页实验室缩略图未加载`,
+  )
+  const homeHeight = await page.evaluate(() => document.documentElement.scrollHeight)
+  const maxHomeHeight = viewport.width <= 840 ? 4300 : 3600
+  check(
+    homeHeight <= maxHomeHeight,
+    `${viewport.name} 首页仍然过长：${homeHeight}px（上限 ${maxHomeHeight}px）`,
+  )
 
   if (viewport.width <= 840) {
     await page.getByRole('button', { name: '打开主导航' }).click()
@@ -142,6 +197,7 @@ for (const viewport of viewports) {
     `${viewport.name} 实验室分类没有改为 GIS与遥感`,
   )
   check((await page.locator('.lab-card').count()) === 4, `${viewport.name} 实验室卡片数量错误`)
+  await loadLazyImages(page, '.lab-card img')
   check(
     (await page.locator('.lab-card img').evaluateAll((images) => images.every((image) => image.complete))),
     `${viewport.name} 实验室截图未加载`,
